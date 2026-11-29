@@ -26,7 +26,7 @@ let selection = null;
 let enCours = false;
 let finPartie = false;
 let coupsSpeciaux = { resonance: 1, echange: 1, famille: 1 };
-let modeCoupSpecial = null; // null | { type: 'echange' | 'famille' | 'resonanceJoker', premiere }
+let modeCoupSpecial = null; // null | { type: 'echange' | 'famille', premiere } | { type: 'resonanceJoker', jokersRestants }
 let surbrillancePaires = false; // le bouton 💡 Indice est en cours d'affichage
 let cellules = [];
 let idCarte = 0;
@@ -604,10 +604,18 @@ function majHintCoup(texte) {
 }
 
 function annulerModeCoup() {
+  const gen = numeroPartie;
+  const etaitResonanceJoker = modeCoupSpecial !== null && modeCoupSpecial.type === 'resonanceJoker';
   modeCoupSpecial = null;
   selection = null;
   majHintCoup(null);
   afficher();
+  if (etaitResonanceJoker) {
+    // La résonnance est déjà appliquée (cartes piochées, valeurs retournées) :
+    // on résout le tour, les jokers restants sont simplement non utilisés.
+    enCours = true;
+    resoudreTour(gen);
+  }
 }
 
 function secouerCartes(paires) {
@@ -627,21 +635,43 @@ function coupsSpeciauxRestants() {
   return coupsSpeciaux.resonance + coupsSpeciaux.echange + coupsSpeciaux.famille;
 }
 
-/* ----- ⚡ Resonance : pioche la carte du dessus, la défausse, retourne toutes
-   les cartes de la grille de la même valeur (joker = choix du joueur). ----- */
+/* ----- ⚡ Resonance : pioche 3 cartes, les défausse, retourne toutes les
+   cartes de la grille dont la valeur est l'une des 3 valeurs piochées
+   (union). Chaque joker pioché laisse le joueur choisir une valeur (un clic
+   sur la grille, un par un). Si la pile de tirage s'épuise en cours des 3
+   pioches, la défausse est remélangée en pile de tirage. ----- */
+
+/* Pioche 3 cartes de la pile de tirage, en remélangeant la défausse si
+   nécessaire. Retourne null s'il ne reste aucune carte du tout (cas
+   défensif : la grille n'absorbe que 15 des 54 cartes, donc pile + défausse
+   est toujours ≥ 39, ce cas ne devrait jamais arriver). */
+function piocherTrois() {
+  const cartes = [];
+  for (let i = 0; i < 3; i++) {
+    if (pileTirage.length === 0) {
+      if (defausse.length === 0) return null;
+      pileTirage = melanger(defausse, aleatoire);
+      defausse = [];
+    }
+    cartes.push(pileTirage.pop());
+  }
+  return cartes;
+}
 
 function lancerResonance() {
   if (enCours || finPartie || coupsSpeciaux.resonance === 0 || modeCoupSpecial !== null) return;
   if (surbrillancePaires) masquerPaires();
-  if (pileTirage.length === 0) {
-    if (defausse.length === 0) return;
+  if (pileTirage.length < 3) {
+    if (defausse.length === 0) return; // défensif : pas assez de cartes
     pileTirage = melanger(defausse, aleatoire);
     defausse = [];
   }
-  const apercu = pileTirage[pileTirage.length - 1];
+  // Aperçu des 3 cartes qui seront piochées, de la première à la troisième.
   const zone = document.getElementById('apercuCoup');
   zone.innerHTML = '';
-  zone.appendChild(creerElementCarte(apercu));
+  for (let i = 0; i < 3; i++) {
+    zone.appendChild(creerElementCarte(pileTirage[pileTirage.length - 1 - i]));
+  }
   document.getElementById('overlayCoup').classList.remove('cache');
 }
 
@@ -652,19 +682,29 @@ function annulerResonance() {
 
 function confirmerResonance() {
   const gen = numeroPartie;
+  const cartes = piocherTrois();
+  if (cartes === null) {
+    // Défensif : plus aucune carte disponible.
+    document.getElementById('overlayCoup').classList.add('cache');
+    return;
+  }
   enCours = true;
   coupsSpeciaux.resonance--;
-  const carte = pileTirage.pop();
-  defausse.push(carte);
+  cartes.forEach(carte => defausse.push(carte));
   document.getElementById('overlayCoup').classList.add('cache');
   selection = null;
-  if (carte.joker) {
-    modeCoupSpecial = { type: 'resonanceJoker', premiere: null };
+  const jokers = cartes.filter(carte => carte.joker).length;
+  // On retourne d'abord l'union des valeurs non-jokers, puis le joueur
+  // choisit une valeur par joker, un clic à la fois.
+  cartes.forEach(carte => { if (!carte.joker) retournerValeur(carte.valeur); });
+  if (jokers > 0) {
+    modeCoupSpecial = { type: 'resonanceJoker', jokersRestants: jokers };
     enCours = false; // le joueur doit pouvoir choisir une carte sur la grille
-    majHintCoup('Joker ! Choisis une carte sur la grille : toutes les cartes de la même valeur seront retournées.');
+    majHintCoup(jokers > 1
+      ? jokers + ' jokers ! Choisis une valeur pour chacun, un clic à la fois.'
+      : 'Joker ! Choisis une carte sur la grille : toutes les cartes de la même valeur seront retournées.');
     afficher();
   } else {
-    retournerValeur(carte.valeur);
     afficher();
     resoudreTour(gen);
   }
@@ -673,10 +713,17 @@ function confirmerResonance() {
 function clicResonanceJoker(l, c) {
   const carte = grille[l][c];
   const gen = numeroPartie;
+  retournerValeur(carte.valeur);
+  modeCoupSpecial.jokersRestants--;
+  if (modeCoupSpecial.jokersRestants > 0) {
+    // Il reste des jokers à choisir : le mode reste actif pour le suivant.
+    majHintCoup('Encore un joker ! Choisis une valeur pour le suivant.');
+    afficher();
+    return;
+  }
   enCours = true;
   modeCoupSpecial = null;
   majHintCoup(null);
-  retournerValeur(carte.valeur);
   afficher();
   resoudreTour(gen);
 }

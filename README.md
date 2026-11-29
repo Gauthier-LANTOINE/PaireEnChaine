@@ -28,7 +28,7 @@ Chaque coup spécial n'est utilisable **qu'une seule fois** par partie :
 
 | Coup | Effet |
 | --- | --- |
-| ⚡ **Resonance** | La carte du dessus du paquet est défaussée, et toutes les cartes de la grille de la même valeur sont retournées. Si la carte piochée est un joker, vous choisissez la valeur. |
+| ⚡ **Resonance** | 3 cartes sont piochées et défaussées, et toutes les cartes de la grille dont la valeur est l'une des 3 sont retournées. Chaque joker pioché vous laisse choisir une valeur (un clic sur la grille, un par un). Si la pile de tirage s'épuise en cours des 3 pioches, la défausse est remélangée en pile de tirage. |
 | 🔄 **Echange** | Échange n'importe quelles 2 cartes de la grille (retournées ou non). |
 | 👪 **Famille** | Retourne 2 cartes non retournées de la même famille (♠ ♥ ♦ ♣). |
 

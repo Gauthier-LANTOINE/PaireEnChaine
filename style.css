@@ -366,11 +366,13 @@ button:active { transform: translateY(0); }
 #apercuCoup {
   display: flex;
   justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
   margin: 14px 0;
 }
 #apercuCoup .carte {
-  width: 114px;
-  height: 158px;
+  width: 90px;
+  height: 126px;
   cursor: default;
 }
 
