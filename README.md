@@ -1,6 +1,6 @@
 # 🃏 Paire en Chaîne
 
-Jeu de cartes solo : retournez des paires, complétez des lignes et des colonnes, et utilisez vos 3 coups spéciaux pour faire le meilleur score.
+Jeu de cartes solo : retournez des paires, complétez des lignes et des colonnes, et utilisez vos 3 coups spéciaux pour faire le meilleur score. Le toggle **Classique** (à droite du titre) rétablit la version d'origine du jeu, sans coups spéciaux.
 
 ## 🎮 Comment jouer
 
@@ -32,9 +32,18 @@ Chaque coup spécial n'est utilisable **qu'une seule fois** par partie :
 | 🔄 **Echange** | Échange n'importe quelles 2 cartes de la grille (retournées ou non). |
 | 👪 **Famille** | Retourne 2 cartes non retournées de la même famille (♠ ♥ ♦ ♣). |
 
+## 🎚️ Mode Classique
+
+Le toggle **Classique** (à droite du titre) désactive les coups spéciaux : on retrouve la version d'origine du jeu, où l'on ne joue que des paires.
+
+- Les 3 boutons de coups spéciaux disparaissent ; la partie se termine dès qu'il n'y a plus aucune paire possible sur la grille.
+- Le choix est mémorisé entre les parties (`localStorage`) et voyage dans l'URL (`?mode=classique`), comme la graine.
+- Changer le mode démarre une nouvelle partie avec une graine aléatoire.
+- Les meilleurs scores sont **classés séparément** par mode (un top 10 pour la version avec coups spéciaux, un top 10 pour la version Classique) ; le record affiché en haut suit le mode actif.
+
 ## 🏁 Fin de partie
 
-La partie s'achève quand il n'y a plus aucune paire possible sur la grille et qu'aucun coup spécial ne reste. Votre score rejoint alors le classement local (top 10).
+La partie s'achève quand il n'y a plus aucune paire possible sur la grille et qu'aucun coup spécial ne reste (en mode Classique : dès qu'il n'y a plus aucune paire possible). Votre score rejoint alors le classement local de son mode (top 10).
 
 ## 🎨 Crédits
 

@@ -28,6 +28,7 @@ let finPartie = false;
 let coupsSpeciaux = { resonance: 1, echange: 1, famille: 1 };
 let modeCoupSpecial = null; // null | { type: 'echange' | 'famille', premiere } | { type: 'resonanceJoker', jokersRestants }
 let surbrillancePaires = false; // le bouton 💡 Indice est en cours d'affichage
+let modeClassique = false;    // mode « Classique » : version d'origine du jeu, sans coups spéciaux
 let cellules = [];
 let idCarte = 0;
 let numeroPartie = 0;
@@ -179,8 +180,13 @@ function nouvellePartie(seed) {
   selection = null;
   enCours = false;
   finPartie = false;
-  coupsSpeciaux = { resonance: 1, echange: 1, famille: 1 };
+  coupsSpeciaux = modeClassique
+    ? { resonance: 0, echange: 0, famille: 0 }
+    : { resonance: 1, echange: 1, famille: 1 };
   modeCoupSpecial = null;
+  document.body.classList.toggle('mode-classique', modeClassique);
+  majToggleClassique();
+  majTextesMode();
   masquerPaires();
   document.getElementById('overlayFin').classList.add('cache');
   document.getElementById('overlayCoup').classList.add('cache');
@@ -200,13 +206,14 @@ function majGraine() {
   document.getElementById('graineFin').textContent = seedPartie;
 }
 
-/* Met à jour l'URL (?seed=…) pour pouvoir partager la partie.
+/* Met à jour l'URL (?seed=…&mode=…) pour pouvoir partager la partie.
    Échec silencieux sous file:// (history.replaceState y est interdit). */
 function majUrlSeed() {
   if (typeof history === 'undefined' || typeof location === 'undefined') return;
   try {
     const url = new URL(location.href);
     url.searchParams.set('seed', String(seedPartie));
+    url.searchParams.set('mode', modeClassique ? 'classique' : 'standard');
     history.replaceState(null, '', url);
   } catch (e) { /* URL non modifiable : le jeu reste jouable */ }
 }
@@ -220,6 +227,51 @@ function graineDepuisUrl() {
   } catch (e) {
     return undefined;
   }
+}
+
+/* ---------- Mode Classique ---------- */
+
+/* Le mode « Classique » rétablit la version d'origine du jeu, sans coups
+   spéciaux. Il est mémorisé dans le navigateur et peut être imposé par l'URL
+   (?mode=classique), comme la graine. */
+const CLE_MODE = 'paireEnChaine.modeClassique';
+
+/* Lit le mode éventuel dans l'URL (?mode=…). Renvoie true/false quand le
+   paramètre est présent, null sinon (absent ou URL inaccessible). */
+function modeDepuisUrl() {
+  if (typeof location === 'undefined' || typeof URLSearchParams === 'undefined') return null;
+  try {
+    const valeur = new URLSearchParams(location.search).get('mode');
+    if (valeur === null) return null;
+    return valeur === 'classique';
+  } catch (e) {
+    return null;
+  }
+}
+
+/* Mode au démarrage : l'URL prime sur le choix mémorisé, qui prime sur le
+   défaut (version actuelle, avec coups spéciaux). */
+function modeInitial() {
+  const depuisUrl = modeDepuisUrl();
+  if (depuisUrl !== null) return depuisUrl;
+  try {
+    return localStorage.getItem(CLE_MODE) === '1';
+  } catch (e) {
+    return false; // stockage indisponible (sandbox) : version actuelle
+  }
+}
+
+function majToggleClassique() {
+  document.getElementById('toggleClassique').checked = modeClassique;
+}
+
+/* Textes qui dépendent du mode : règles (paragraphe des coups spéciaux)
+   et message de fin de partie. */
+function majTextesMode() {
+  document.getElementById('texteAideSpeciaux').classList.toggle('cache', modeClassique);
+  document.getElementById('texteFin').textContent = modeClassique
+    ? 'Plus aucune paire possible.'
+    : 'Plus aucune paire possible et plus aucun coup spécial restant.';
 }
 
 function construireGrilleDOM() {
@@ -661,7 +713,7 @@ function piocherTrois() {
 }
 
 function lancerResonance() {
-  if (enCours || finPartie || coupsSpeciaux.resonance === 0 || modeCoupSpecial !== null) return;
+  if (enCours || finPartie || modeClassique || coupsSpeciaux.resonance === 0 || modeCoupSpecial !== null) return;
   if (surbrillancePaires) masquerPaires();
   if (pileTirage.length < 3) {
     if (defausse.length === 0) return; // défensif : pas assez de cartes
@@ -753,7 +805,7 @@ function retournerValeur(valeur) {
 /* ----- 🔄 Echange : échange 2 cartes de la grille (retournées ou non). ----- */
 
 function lancerEchange() {
-  if (enCours || finPartie) return;
+  if (enCours || finPartie || modeClassique) return;
   if (modeCoupSpecial !== null) {
     if (modeCoupSpecial.type === 'echange') annulerModeCoup(); // re-clic = annuler le mode
     return;
@@ -797,7 +849,7 @@ function clicEchange(l, c) {
    (le joker compte pour toutes les familles). ----- */
 
 function lancerFamille() {
-  if (enCours || finPartie) return;
+  if (enCours || finPartie || modeClassique) return;
   if (modeCoupSpecial !== null) {
     if (modeCoupSpecial.type === 'famille') annulerModeCoup(); // re-clic = annuler le mode
     return;
@@ -886,13 +938,21 @@ function apresTour() {
 
 /* ---------- Meilleurs scores ---------- */
 
-const CLES_CLASSEMENT = 'paireEnChaine.classement';
+/* Classements séparés par mode : la version avec coups spéciaux et la
+   version d'origine (Classique) ne se comparent pas. */
+const CLE_CLASSEMENT_STANDARD = 'paireEnChaine.classement';
+const CLE_CLASSEMENT_CLASSIQUE = 'paireEnChaine.classementClassique';
 const CLASSEMENT_MAX = 10;
+
+function cleClassement() {
+  return modeClassique ? CLE_CLASSEMENT_CLASSIQUE : CLE_CLASSEMENT_STANDARD;
+}
+
 const MEDAILLES = ['🥇', '🥈', '🥉'];
 
 function chargerClassement() {
   try {
-    const brut = localStorage.getItem(CLES_CLASSEMENT);
+    const brut = localStorage.getItem(cleClassement());
     const liste = brut ? JSON.parse(brut) : [];
     return Array.isArray(liste) ? liste : [];
   } catch (e) {
@@ -907,7 +967,7 @@ function enregistrerScore(nouveauScore) {
   classement.sort((a, b) => b.score - a.score);
   const top = classement.slice(0, CLASSEMENT_MAX);
   try {
-    localStorage.setItem(CLES_CLASSEMENT, JSON.stringify(top));
+    localStorage.setItem(cleClassement(), JSON.stringify(top));
   } catch (e) { /* stockage indisponible : le classement n'est pas persisté */ }
   return top.indexOf(entree) + 1; // 0 si le score n'entre pas dans le top 10
 }
@@ -966,6 +1026,14 @@ document.getElementById('btnJouerGraine').addEventListener('click', () => {
   document.getElementById('overlayGraine').classList.add('cache');
   nouvellePartie(document.getElementById('champGraine').value);
 });
+document.getElementById('toggleClassique').addEventListener('change', (ev) => {
+  modeClassique = ev.target.checked;
+  try {
+    localStorage.setItem(CLE_MODE, modeClassique ? '1' : '0');
+  } catch (e) { /* stockage indisponible : le choix n'est pas mémorisé */ }
+  nouvellePartie(); // changer de mode démarre une nouvelle partie (graine aléatoire)
+});
+modeClassique = modeInitial();
 nouvellePartie(graineDepuisUrl());
 
 /* ---------- PWA : inscription du service worker ---------- */

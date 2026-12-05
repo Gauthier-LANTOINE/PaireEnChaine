@@ -34,7 +34,14 @@
 <body>
   <div id="jeu">
     <header id="entete">
-      <h1>🃏 Paire en Chaîne</h1>
+      <div id="titreMode">
+        <h1>🃏 Paire en Chaîne</h1>
+        <label class="switch-mode" title="Mode Classique : la version d'origine du jeu, sans coups spéciaux">
+          <span class="switch-texte">Classique</span>
+          <input type="checkbox" id="toggleClassique">
+          <span class="switch-piste" aria-hidden="true"></span>
+        </label>
+      </div>
       <div id="stats">
         <div class="stat" id="statScore">Score : <span id="score">0</span></div>
         <div class="stat" id="statGraine">Seed : <span id="graineAffichee">—</span></div>
@@ -42,7 +49,7 @@
       </div>
       <div id="boutonsEntete">
         <button id="btnNouvelle">Nouvelle partie</button>
-        <button id="btnPaires" title="Afficher un indice : les paires possibles sur la grille">💡 Indice</button>
+        <button id="btnPaires" title="Afficher un indice : les paires possibles sur la grille">💡 <span class="libelle-indice">Indice</span></button>
         <button id="btnAide" title="Règles du jeu">❓</button>
         <button id="btnGraine" title="Choisir une seed pour reproduire la partie">🎲</button>
       </div>
@@ -93,7 +100,7 @@
     <div id="overlayFin" class="cache">
       <div class="boite-fin">
         <h2>Fin de partie !</h2>
-        <p>Plus aucune paire possible et plus aucun coup spécial restant.</p>
+        <p id="texteFin">Plus aucune paire possible et plus aucun coup spécial restant.</p>
         <p class="score-final">Score final : <span id="scoreFinal">0</span></p>
         <p class="graine-fin">Seed : <span id="graineFin">—</span></p>
         <div id="classement">
@@ -108,8 +115,8 @@
       <div class="boite-aide">
         <h2>📜 Règles</h2>
         <p>Cliquez sur deux cartes non retournées de même valeur pour les retourner.<br>
-          Ligne complétée (5) : <b>+3</b> · Colonne complétée (3) : <b>+1</b> · Un joker fait paire avec n'importe quelle carte.<br>
-          3 coups spéciaux, chacun une seule fois : <b>⚡ Resonance</b> pioche 3 cartes et retourne toutes les cartes de la grille dont la valeur est l'une des 3 ·
+          Ligne complétée (5) : <b>+3</b> · Colonne complétée (3) : <b>+1</b> · Un joker fait paire avec n'importe quelle carte.</p>
+        <p id="texteAideSpeciaux">3 coups spéciaux, chacun une seule fois : <b>⚡ Resonance</b> pioche 3 cartes et retourne toutes les cartes de la grille dont la valeur est l'une des 3 ·
           <b>🔄 Echange</b> échange 2 cartes de la grille · <b>👪 Famille</b> retourne 2 cartes non retournées de la même famille.</p>
         <button id="btnFermerAide">OK</button>
       </div>

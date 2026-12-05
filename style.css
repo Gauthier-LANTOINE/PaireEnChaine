@@ -36,7 +36,62 @@ body {
   text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
 }
 
-#boutonsEntete { display: flex; gap: 8px; }
+/* Titre + toggle « Classique » sur la même ligne : le titre à gauche, le
+   toggle poussé contre le bord droit de la ligne (rangée pleine largeur +
+   margin-left: auto sur .switch-mode), jamais collé au titre. */
+#titreMode { display: flex; align-items: center; gap: 12px; width: 100%; }
+
+/* Toggle « Mode Classique » : la version d'origine, sans coups spéciaux.
+   margin-left: auto → collé au bord droit de la ligne du titre. */
+.switch-mode {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  cursor: pointer;
+  user-select: none;
+  font-size: 0.85rem;
+}
+.switch-mode input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.switch-piste {
+  width: 40px;
+  height: 22px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  position: relative;
+  transition: background 0.2s ease, border-color 0.2s ease;
+  flex-shrink: 0;
+}
+.switch-piste::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #cfd8d3;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+.switch-mode input:checked + .switch-piste {
+  background: #2e7d4f;
+  border-color: rgba(255, 215, 94, 0.6);
+}
+.switch-mode input:checked + .switch-piste::after {
+  transform: translateX(18px);
+  background: #ffd75e;
+}
+.switch-mode input:focus-visible + .switch-piste {
+  outline: 2px solid #ffd75e;
+  outline-offset: 2px;
+}
+
+#boutonsEntete { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 #btnAide, #btnGraine { padding: 10px 14px; font-size: 1.05rem; line-height: 1; }
 
 /* align-items: stretch (défaut) → toutes les boîtes à la même hauteur */
@@ -284,6 +339,11 @@ button:active { transform: translateY(0); }
 .nom-pile { font-size: 0.85rem; opacity: 0.85; }
 
 /* ---------- Coups spéciaux ---------- */
+
+/* Mode Classique : pas de coups spéciaux (version d'origine du jeu) */
+body.mode-classique #coupsSpeciaux { display: none; }
+#texteAideSpeciaux.cache { display: none; }
+
 #coupsSpeciaux {
   display: flex;
   gap: 10px;
@@ -311,6 +371,16 @@ button:active { transform: translateY(0); }
   .stat { padding: 4px 6px; font-size: 0.7rem; }
   #coupsSpeciaux { gap: 4px; }
   .bouton-coup { padding: 10px 6px; font-size: 0.8rem; }
+
+  /* En-tête compact : les 4 boutons tiennent sur une seule ligne (libellés
+     masqués → icônes seules, polices et marges réduites) ; le mot
+     « Classique » est masqué pour que le toggle tienne sur la ligne du
+     titre, collé au bord droit. */
+  body { padding-left: 10px; padding-right: 10px; }
+  #boutonsEntete { gap: 6px; }
+  #btnNouvelle, #btnPaires { padding: 8px 10px; font-size: 0.8rem; }
+  #btnAide, #btnGraine { padding: 8px 12px; }
+  .libelle-indice, .switch-texte { display: none; }
 }
 
 /* Surbrillance de la grille pendant un mode de sélection */
