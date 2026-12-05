@@ -490,7 +490,7 @@ function resoudreTour(gen) {
       apresDelai(gen, 650, () => stat.classList.remove('boost'));
       marquerCompletions(completions);
       apresDelai(gen, 650, () => {
-        enleverCompletions(completions);
+        enleverCompletions(gen, completions);
         apresDelai(gen, 500, () => {
           rejouer();
           apresDelai(gen, 450, apresTour);
@@ -542,14 +542,16 @@ function marquerCompletions(completions) {
   });
 }
 
-function enleverCompletions(completions) {
+function enleverCompletions(gen, completions) {
   cellulesACibles(completions).forEach(([l, c]) => {
     defausse.push(grille[l][c]);
     grille[l][c] = null;
   });
   // Les cartes restent affichées (et pulsent) un court instant avant de
   // disparaître, pour adoucir la transition vers les nouvelles cartes.
-  setTimeout(() => afficher(), 480);
+  // `gen` : si une nouvelle partie démarre entre-temps, on ne redessine
+  // pas l'ancienne grille par-dessus la nouvelle.
+  apresDelai(gen, 480, () => afficher());
 }
 
 function rejouer() {
@@ -712,6 +714,15 @@ function confirmerResonance() {
 
 function clicResonanceJoker(l, c) {
   const carte = grille[l][c];
+  // Le joker se choisit sur la valeur d'une carte face visible. Une carte
+  // retournée masque sa valeur : cliquer dessus serait un pari aveugle et,
+  // si sa valeur fait déjà partie des 3 cartes piochées, le joker serait
+  // gaspillé sans aucun effet visible. On secoue la carte et le mode reste
+  // actif (même comportement qu'en mode Famille).
+  if (carte.retournee) {
+    secouerCartes([[l, c]]);
+    return;
+  }
   const gen = numeroPartie;
   retournerValeur(carte.valeur);
   modeCoupSpecial.jokersRestants--;

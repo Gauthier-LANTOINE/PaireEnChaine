@@ -17,10 +17,16 @@
   <script>
     /* Mise à jour automatique : quand un nouveau service worker prend le
        contrôle (mise à jour du code), on recharge pour servir les fichiers
-       à jour au lieu de l'ancien cache. */
+       à jour au lieu de l'ancien cache. Le drapeau `rechargement` évite
+       toute boucle de rechargement (l'événement n'a pas de propriété
+       standard permettant de l'identifier). */
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.addEventListener('controllerchange', function (e) {
-        if (e.oldValue) window.location.reload();
+      let rechargement = false;
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (!rechargement) {
+          rechargement = true;
+          window.location.reload();
+        }
       });
     }
   </script>
