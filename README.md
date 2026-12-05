@@ -11,16 +11,13 @@ Jeu de cartes solo : retournez des paires, complétez des lignes et des colonnes
 - Les cases libérées sont aussitôt remplies avec de nouvelles cartes du paquet. Quand le paquet est épuisé, les cartes défaussées sont mélangées et redeviennent le paquet.
 - 💡 **Indice** : surligne pendant 5 secondes toutes les paires possibles sur la grille.
 
-## 🎲 Graine et reproduction
+## 🎲 Seed et reproduction
 
-Chaque partie est générée à partir d'une **graine** : un nombre qui détermine le mélange initial et tous les mélanges suivants (pile de tirage, remélange de la défausse). Même graine + mêmes coups = partie strictement identique.
+Chaque partie est générée à partir d'une **seed** : un nombre qui détermine le mélange initial et tous les mélanges suivants (pile de tirage, remélange de la défausse). Même seed + mêmes coups = partie strictement identique.
 
-- Le bouton 🎲 (en haut à droite) ouvre une boîte de dialogue où saisir une graine : un nombre (ex. `42`) ou n'importe quel texte (ex. `ma-graine`, qui est haché). Champ vide = graine aléatoire.
-- La graine en cours est affichée en haut (bloc « Graine ») et sur l'écran de fin de partie.
-- L'URL est mise à jour avec `?seed=…` : partagez le lien pour rejouer exactement les mêmes conditions.
-- « Nouvelle partie » et « Rejouer » démarrent toujours avec une nouvelle graine aléatoire.
-
-À noter : la graine reproduit les *conditions* de la partie (grille, tirages), pas les coups. Pour rejouer une partie à l'identique, il faut refaire les mêmes coups dans le même ordre.
+- Le bouton 🎲 (en haut à droite) ouvre une boîte de dialogue où saisir une seed : un nombre (ex. `42`) ou n'importe quel texte (ex. `ma-seed`). Champ vide = seed aléatoire.
+- La seed en cours est affichée en haut (bloc « Seed ») et sur l'écran de fin de partie.
+- « Nouvelle partie » et « Rejouer » démarrent toujours avec une nouvelle seed aléatoire.
 
 ## ⚡ Coups spéciaux
 
@@ -37,8 +34,8 @@ Chaque coup spécial n'est utilisable **qu'une seule fois** par partie :
 Le toggle **Classique** (à droite du titre) désactive les coups spéciaux : on retrouve la version d'origine du jeu, où l'on ne joue que des paires.
 
 - Les 3 boutons de coups spéciaux disparaissent ; la partie se termine dès qu'il n'y a plus aucune paire possible sur la grille.
-- Le choix est mémorisé entre les parties (`localStorage`) et voyage dans l'URL (`?mode=classique`), comme la graine.
-- Changer le mode démarre une nouvelle partie avec une graine aléatoire.
+- Le choix est mémorisé entre les parties.
+- Changer le mode démarre une nouvelle partie avec une seed aléatoire.
 - Les meilleurs scores sont **classés séparément** par mode (un top 10 pour la version avec coups spéciaux, un top 10 pour la version Classique) ; le record affiché en haut suit le mode actif.
 
 ## 🏁 Fin de partie

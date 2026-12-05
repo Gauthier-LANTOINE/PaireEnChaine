@@ -372,14 +372,28 @@ body.mode-classique #coupsSpeciaux { display: none; }
   #coupsSpeciaux { gap: 4px; }
   .bouton-coup { padding: 10px 6px; font-size: 0.8rem; }
 
-  /* En-tête compact : les 4 boutons tiennent sur une seule ligne (libellés
-     masqués → icônes seules, polices et marges réduites) ; le mot
-     « Classique » est masqué pour que le toggle tienne sur la ligne du
-     titre, collé au bord droit. */
+  /* En-tête compact : les 4 boutons restent sur une seule ligne mais en
+     taille confortable au doigt. « Nouvelle partie » en 0.9rem ; 💡, ❓ et 🎲
+     en icônes seules (libellé « Indice » masqué) à 1.25rem, toutes à la
+     même hauteur. Le mot « Classique » est masqué pour que le toggle tienne
+     sur la ligne du titre, collé au bord droit. */
   body { padding-left: 10px; padding-right: 10px; }
-  #boutonsEntete { gap: 6px; }
-  #btnNouvelle, #btnPaires { padding: 8px 10px; font-size: 0.8rem; }
-  #btnAide, #btnGraine { padding: 8px 12px; }
+  #boutonsEntete { gap: 8px; }
+  #btnNouvelle { padding: 12px 14px; font-size: 0.9rem; }
+  /* Les trois boutons-icônes partagent la même taille carrée (46px), quel
+     que soit l'emoji rendu par la police du téléphone : sans cela, le 💡
+     (glyphe plus large que ❓/🎲 sur certains appareils) débordait des
+     autres. Taille fixe + centrage flex → touches identiques et confortables. */
+  #btnPaires, #btnAide, #btnGraine {
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    line-height: 1;
+  }
   .libelle-indice, .switch-texte { display: none; }
 }
 
